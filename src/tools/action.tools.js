@@ -60,7 +60,7 @@ function parseTargetDateTime(trimmed) {
   }
 
   const match = trimmed.match(
-    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})?$/i
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?$/i
   );
   if (!match) {
     return { error: invalidRequest(`Invalid new_datetime format: "${trimmed}".`) };
@@ -72,7 +72,7 @@ function parseTargetDateTime(trimmed) {
   const hh = Number(match[4]);
   const min = Number(match[5]);
   const sec = match[6] ? Number(match[6]) : 0;
-  const offset = match[8];
+  const offset = match[7];
 
   if (!isValidYmd(yyyy, mm, dd)) {
     return { error: invalidRequest(`Invalid calendar date in new_datetime: "${trimmed}".`) };
@@ -84,7 +84,7 @@ function parseTargetDateTime(trimmed) {
   if (offset && offset.toUpperCase() !== 'Z') {
     const offH = Number(offset.slice(1, 3));
     const offM = Number(offset.slice(4, 6));
-    if (offH > 14 || offM > 59) {
+    if (offH > 14 || offM > 59 || (offH === 14 && offM !== 0)) {
       return { error: invalidRequest(`Invalid timezone offset in new_datetime: "${trimmed}".`) };
     }
   }

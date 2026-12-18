@@ -279,6 +279,34 @@ describe('Action Tools: Reschedule, Escalate & Feedback', () => {
         });
       expectError(badDateRes, 'invalid_request');
     });
+
+    test('rejects invalid timezone offsets (+14:30, -14:30), fractional seconds, and empty session_id', async () => {
+      for (const dt of [
+        '2026-12-28T17:30:00+14:30',
+        '2026-12-28T17:30:00-14:30',
+        '2026-12-28T17:30:00.500+05:30',
+      ]) {
+        const res = await request(app)
+          .post('/tools/reschedule_session')
+          .send({
+            caller_id: 'P014',
+            role: 'parent',
+            args: { session_id: 'S005', new_datetime: dt },
+          });
+        expectError(res, 'invalid_request');
+      }
+
+      for (const sessionId of ['', '   ']) {
+        const res = await request(app)
+          .post('/tools/reschedule_session')
+          .send({
+            caller_id: 'P014',
+            role: 'parent',
+            args: { session_id: sessionId, new_datetime: '2026-12-28T17:30:00+05:30' },
+          });
+        expectError(res, 'invalid_request');
+      }
+    });
   });
 
   describe('escalate_to_coach', () => {
